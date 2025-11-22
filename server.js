@@ -3,38 +3,36 @@ const dotenv = require('dotenv');
 const mongoose = require('mongoose');
 const authRoutes = require('./routes/authRoutes');
 const blogRoutes = require("./routes/blogRoutes");
-const path = require('path');
+const cors = require('cors');
 
-
-// Load env variables
 dotenv.config();
 
 const app = express();
 
-// Serve all frontend files
-app.use(express.static(path.join(__dirname, '../frontend')));
+// CORS
+app.use(cors({
+  origin: [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "https://blog-frontend-nu-lac.vercel.app",
+    "https://blog-frontend-beta-rust.vercel.app"
+  ],
+  methods: "GET,POST,PUT,DELETE,OPTIONS",
+  allowedHeaders: "Content-Type, Authorization",
+  credentials: true,
+}));
+
 app.use(express.json());
 
-app.use((req, res, next) => {
-    res.header("Access-Control-Allow-Origin", "http://127.0.0.1:3000");
-    res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-    res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
-    if (req.method === "OPTIONS") {
-        return res.sendStatus(200);
-    }
-    next();
-});
-
-app.use('/api/auth', authRoutes);
-app.use("/api/blogs", blogRoutes);
-
 // Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/blogs', blogRoutes);
+
 app.get('/', (req, res) => { 
   res.send('Backend is running!');
-});  
+});
 
-// Connect to MongoDB
-
+// Database
 mongoose.connect(process.env.MONGO_URI, {
     useNewUrlParser: true,
     useUnifiedTopology: true
@@ -42,6 +40,6 @@ mongoose.connect(process.env.MONGO_URI, {
 .then(() => console.log('MongoDB connected'))
 .catch(err => console.log(err));
 
-
+// Start server
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
